@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Java Final Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fb,#10141c);--card:light-dark(#ffffff,#181e29);--ink:light-dark(#141b2d,#e8edf6);--soft:light-dark(#566079,#9aa7bd);--line:light-dark(#d5dcea,#2b3446);--accent:light-dark(#3756c8,#8ea6ff);--good:light-dark(#1f7a4a,#5fd39a);--goodbg:light-dark(#e3f4ea,#14301f);--bad:light-dark(#b8322a,#ff8a80);--badbg:light-dark(#fbe7e5,#3a1a18);--code:light-dark(#f0f3fa,#0d1118)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:30px;margin:4px 0 2px}h2{font-size:22px;margin:0 0 10px}
+.sub{color:var(--soft);font-size:15px}
+button{font:inherit;color:var(--ink);cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:12px}
+.topic{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px;min-height:44px}
+.topic:hover{border-color:var(--accent)}
+.topic b{font-size:18px}
+.bar{height:8px;width:100%;background:var(--line);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.big{display:block;width:100%;padding:14px 16px;border-radius:14px;border:2px solid var(--accent);background:var(--accent);color:#fff;font-weight:700;margin-top:10px;min-height:52px}
+.ghost{background:transparent;color:var(--accent)}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.link{background:none;border:none;color:var(--accent);padding:10px 0;font-weight:700;min-height:44px}
+.prog{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin-bottom:14px}
+.prog i{display:block;height:100%;background:var(--accent);transition:width .25s}
+.tag{display:inline-block;font-size:14px;font-weight:700;color:var(--accent);margin-bottom:6px}
+.q{font-size:21px;font-weight:700;margin:0 0 10px;white-space:pre-line}
+pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 12px;overflow-x:auto;font:15px/1.5 "JetBrains Mono",ui-monospace,monospace;white-space:pre}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.92em}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;padding:14px;border-radius:12px;border:2px solid var(--line);background:var(--card);min-height:56px;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:16px}
+.opt .k{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--line);font:700 14px "Atkinson Hyperlegible",sans-serif}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--good);background:var(--goodbg)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.verdict{margin-top:14px;padding:12px 14px;border-radius:12px;font-weight:700;font-size:22px}
+.verdict.good{background:var(--goodbg);color:var(--good)}
+.verdict.badv{background:var(--badbg);color:var(--bad)}
+.why{margin-top:10px;font-size:17px}
+.why .ans{font-weight:700}
+.miss{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+.score{font-size:48px;font-weight:700;line-height:1.1}
+.foot{margin-top:24px;font-size:13px;color:var(--soft)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+main{padding-bottom:120px}
+.spbar{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card);border-top:2px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px}
+.spbar .np{flex:1;min-width:0;font-size:14px;line-height:1.3}
+.spbar .np b,.spbar .np span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spbar .np span{color:var(--soft)}
+.spbtn{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--card);display:grid;place-items:center;font-size:17px;padding:0}
+.spbtn:disabled{opacity:.45}
+.spgo{flex:1;min-height:44px;border-radius:22px;border:none;background:#1DB954;color:#0b2a17;font-weight:700}
+.spsheet{position:fixed;left:8px;right:8px;bottom:72px;z-index:11;max-height:70vh;overflow:auto;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px;font-size:16px;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+.spsheet ol{padding-left:22px;margin:8px 0}
+.spsheet .uri{display:block;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:8px;font:13px "JetBrains Mono",monospace;word-break:break-all;margin:6px 0}
+.spmsg{font-size:13px;color:var(--bad)}
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite"></main>
+<div class="spsheet" id="spSheet" hidden></div>
+<div class="spbar" id="spBar" aria-label="Spotify controls"></div>
+<script>
+{
+/* Question bank. a[0] is the correct answer; options are shuffled when shown. */
+const TOPICS=[
+ {id:'c1',name:'Ch 1 · Intro to Java'},
+ {id:'c2',name:'Ch 2 · Variables & math'},
+ {id:'c3',name:'Ch 3 · Decisions'},
+ {id:'c4',name:'Ch 4 · Loops'},
+ {id:'c5',name:'Ch 5 · Methods'},
+ {id:'c6',name:'Ch 6 · Classes & objects'}];
+const RAW={
+c1:[
+ ['What does the Java compiler turn your .java file into?','',['Byte code (a .class file)','Machine code (an .exe file)','A .java file'],'The compiler makes byte code, not machine code. The JVM runs the byte code.'],
+ ['What runs Java byte code?','',['The JVM (Java Virtual Machine)','The compiler','The CPU directly'],'The JVM reads the byte code and runs it on your computer.'],
+ ['What happens to the contents of RAM when the computer turns off?','',['They are erased','They are saved to disk automatically','They stay the same'],'RAM is temporary memory. Turning the power off clears it.'],
+ ['What file extension does Java source code use?','',['.java','.class','.jav'],'You write .java files. The compiler creates .class files.'],
+ ['What ends most Java statements?','',[';',':','.'],'Statements end with a semicolon.'],
+ ['Java is case-sensitive. What does that mean?','',['main and Main are different names','main and Main are the same name','Only keywords care about capitals'],'Capital letters matter everywhere in Java.']],
+c2:[
+ ['What is the result?','7 / 2',['3','3.5','4'],'Both are ints, so Java does integer division and drops the decimal.'],
+ ['What is the result?','17 % 5',['2','3','3.4'],'% gives the remainder: 17 = 5 × 3 + 2.'],
+ ['What is the result?','10 % 3',['1','3','3.33'],'10 = 3 × 3 + 1, so the remainder is 1.'],
+ ['What is the result?','7 / 2.0',['3.5','3','3.0'],'If either number is a double, Java does real division.'],
+ ['What value does d hold?','double d = 5 / 2;',['2.0','2.5','2'],'5 / 2 is int division (2) first, then it is stored as the double 2.0.'],
+ ['What does final do here?','final double TAX_RATE = 0.08;',["The value can't be changed later",'It makes the variable public','The line runs last'],'final makes a named constant.'],
+ ['Which line is a single-line comment?','',['// add the totals','# add the totals','<!-- add the totals -->'],'// starts a single-line comment. /* */ is for several lines.'],
+ ['Which is a multi-line comment?','',['/* notes */','// notes //','## notes ##'],'/* starts a block comment and */ ends it.'],
+ ['Which stores the letter A in a char?','',["char letter = 'A';",'char letter = "A";','char letter = A;'],'A char uses single quotes. Double quotes make a String.'],
+ ['What is the difference between print and println?','',['println moves to a new line after printing','print moves to a new line after printing','There is no difference'],'println = print, then go to the next line.'],
+ ['What value does n hold?','int n = (int) 7.9;',['7','8','7.9'],'Casting to int chops off the decimal. It does not round.'],
+ ['What prints?','System.out.print("1" + 2 + 3);',['123','6','15'],'Left to right: "1" + 2 is the String "12", then + 3 makes "123".'],
+ ['What prints?','System.out.print(1 + 2 + "3");',['33','123','6'],'Left to right: 1 + 2 is 3 first, then 3 + "3" makes "33".'],
+ ['Which is a valid variable name?','',['totalCost','2ndPlace','total cost'],"Names can't start with a digit or contain spaces."],
+ ['What does \\n do inside a String?','',['Starts a new line','Adds a tab','Prints the letter n'],'\\n is the newline escape. \\t is tab.'],
+ ['What does this return?','"Hello".length()',['5','4','6'],'length() counts every character.'],
+ ['What does this return?','"Hi there".length()',['8','7','2'],'The space counts too: H-i-space-t-h-e-r-e is 8.'],
+ ['Which reads a whole number from a Scanner named keyboard?','',['keyboard.nextInt()','keyboard.nextLine()','keyboard.readInt()'],'nextInt() reads an int. nextLine() reads a String.'],
+ ['What is x after this?','int x = 5;\nx += 3;',['8','53','5'],'x += 3 means x = x + 3.']],
+c3:[
+ ['Does the print run?','int x = 5;\nif (x > 5)\n    System.out.print("Hi");',['No','Yes','It causes an error'],'5 > 5 is false. Use >= to include 5.'],
+ ['What does != mean?','',['Not equal to','Less than or equal to','Assign a value'],'!= checks that two values are different.'],
+ ['What is the difference between = and ==?','',['= assigns, == compares','= compares, == assigns','They are the same'],'x = 5 sets x. x == 5 asks whether x is 5.'],
+ ['What prints?','int x = 1;\nif (x > 5)\n    System.out.print("A");\n    System.out.print("B");',['B','AB','Nothing'],'Without braces, the if only controls the next statement. "B" always runs.'],
+ ['What prints?','int score = 95;\nif (score > 70) System.out.print("C");\nelse if (score > 90) System.out.print("A");\nelse System.out.print("F");',['C','A','CA'],'In an if-else-if chain, only the first true branch runs.'],
+ ['What prints?','int score = 85;\nif (score >= 90) System.out.print("A");\nelse if (score >= 80) System.out.print("B");\nelse System.out.print("C");',['B','A','BC'],'85 fails the first test, passes the second, and the rest is skipped.'],
+ ['Is this true or false?','(5 > 3 && 2 > 4)',['false','true','It causes an error'],'&& needs both sides true. 2 > 4 is false.'],
+ ['Is this true or false?','(5 > 3 || 2 > 4)',['true','false','It causes an error'],'|| needs only one side true. 5 > 3 is true.'],
+ ['Is this true or false?','int x = 5;\n!(x > 3)',['false','true','It causes an error'],'x > 3 is true, and ! flips it to false.'],
+ ['Which correctly checks whether the String name is "Bob"?','',['name.equals("Bob")','name == "Bob"','name = "Bob"'],'Compare Strings with .equals(), not ==.'],
+ ['What does this return?','"apple".compareTo("banana")',['A negative number','A positive number','0'],'"apple" comes before "banana" alphabetically, so the result is negative.'],
+ ['What does this return?','"cat".compareTo("cat")',['0','1','true'],'compareTo returns 0 when the Strings are equal.'],
+ ['What prints?','int a = 10;\nif (a > 5) {\n    if (a > 20) System.out.print("X");\n    else System.out.print("Y");\n}',['Y','X','Nothing'],'The outer test passes. The inner one fails, so the else runs.']],
+c4:[
+ ['Which for loop correctly prints 1 to 5?','',['for (int i = 1; i <= 5; i++)','for i in range(1, 6)','for (int i = 1, i <= 5, i++)'],'Semicolons separate the three parts: start; condition; update.'],
+ ['What is y?','int x = 5;\nint y = x++;',['5','6','4'],'Postfix: y gets the old value, then x goes up.'],
+ ['What is y?','int x = 5;\nint y = ++x;',['6','5','7'],'Prefix: x goes up first, then y gets the new value.'],
+ ['What prints?','int v = 3;\nSystem.out.print(v++);\nSystem.out.print(v);',['34','44','33'],'v++ prints 3, then v becomes 4.'],
+ ['What happens?','int count = 0;\nwhile (count < 3) {\n    System.out.print(count);\n}',['Infinite loop','Prints 012','Prints 0123'],'count never changes, so the condition stays true forever.'],
+ ['What prints?','int count = 0;\nwhile (count < 3) {\n    System.out.print(count);\n    count++;\n}',['012','0123','123'],'It prints 0, 1, 2, then count is 3 and the loop stops.'],
+ ['How many times does it print Hi?','int n = 10;\ndo {\n    System.out.print("Hi");\n} while (n < 5);',['1 time','0 times','Forever'],'A do-while runs once before it checks the condition.'],
+ ['How many times does the body run?','for (int i = 0; i < 5; i++)',['5','4','6'],'i takes the values 0, 1, 2, 3, 4.'],
+ ['What prints?','for (int i = 10; i > 0; i -= 3)\n    System.out.print(i + " ");',['10 7 4 1','10 7 4','10 7 4 1 -2'],'After 1 comes -2, which fails i > 0.'],
+ ['What is total?','int total = 0;\nfor (int i = 1; i <= 3; i++) {\n    total += i;\n}',['6','3','4'],'0 + 1 + 2 + 3 = 6.'],
+ ['What prints?','for (int i = 0; i < 3; i++);\nSystem.out.print("Hi");',['Hi, once','Hi, three times','An error'],'The ; right after for(...) makes an empty loop, so the print runs once.'],
+ ['Keep asking while the number is NOT between 1 and 10. Which condition?','',['while (num < 1 || num > 10)','while (num >= 1 && num <= 10)','while (num < 1 && num > 10)'],"A number can't be under 1 AND over 10, so use ||."],
+ ['What is a sentinel value?','',['A special value that signals the end of input','The first value entered','A loop counter'],'Example: enter -1 to stop.'],
+ ['What is the difference between while and do-while?','',['while checks first; do-while checks after one run','do-while checks first; while checks after','No difference'],'do-while always runs at least once.'],
+ ['What happens?','for (int i = 0; i < 3; i++) { }\nSystem.out.print(i);',['A compile error','It prints 3','It prints 2'],'i only exists inside the for loop.'],
+ ['How many stars print?','for (int i = 0; i < 2; i++)\n    for (int j = 0; j < 3; j++)\n        System.out.print("*");',['6','5','3'],'The inner loop runs 3 times for each of the 2 outer runs.']],
+c5:[
+ ['Which return type means a method returns nothing?','',['void','null','empty'],'void means no value comes back.'],
+ ['What does this equal?','public static int doubleIt(int n) {\n    return n * 2;\n}\n\ndoubleIt(4) + 1',['9','8','10'],'doubleIt(4) becomes 8, then + 1 makes 9.'],
+ ['What prints?','public static void change(int x) {\n    x = 10;\n}\n\nint a = 5;\nchange(a);\nSystem.out.print(a);',['5','10','An error'],'Java passes a copy of the value, so a stays 5.'],
+ ['How do you call this method from main in the same class?','public static void greet() { ... }',['greet();','call greet;','greet;'],'Use the name with parentheses.'],
+ ['In this header, what is the first int?','public static int add(int a, int b)',['The return type','A parameter','The method name'],'The type before the name is what the method returns.'],
+ ['In the call add(3, 4), what are 3 and 4?','',['Arguments','Parameters','Return values'],'Values in the call are arguments. Variables in the header are parameters.'],
+ ['A method with return type int must…','',['return an int value','print an int','have int parameters'],'Every path has to return an int.'],
+ ['Where can a variable declared inside a method be used?','',['Only inside that method','Anywhere in the class','Anywhere in the program'],"That's a local variable."],
+ ['What happens?','public static void show(int a) { ... }\n\nshow(2.5);',['A compile error','It shows 2','It shows 2.5'],"A double can't be passed to an int parameter without a cast."],
+ ['What prints?','public static int square(int n) {\n    return n * n;\n}\n\nSystem.out.print(square(3) + square(2));',['13','25','94'],'9 + 4 = 13. Both are ints, so they add.'],
+ ['Can two methods in a class have the same name?','',['Yes, if their parameter lists differ','No, never','Yes, if their return types differ'],"That's overloading. The parameters must differ."]],
+c6:[
+ ['What is the relationship between a class and an object?','',['A class is the blueprint; an object is made from it','An object is the blueprint; a class is made from it','They are the same thing'],'An object is an instance of a class.'],
+ ['Which creates a Rectangle object?','',['Rectangle box = new Rectangle();','Rectangle box = Rectangle();','new box = Rectangle();'],'Use new and the class name.'],
+ ["A constructor's name must be…",'',['The same as the class name','init','Anything ending in Constructor'],'A constructor also has no return type, not even void.'],
+ ['Who can use a private field?','',['Only code inside the same class','Any class','Only main'],'Other classes use public methods to get at it.'],
+ ['Which is a mutator (setter) method?','',['setWidth(double w)','getWidth()','Rectangle()'],'Mutators change a field. Accessors (getters) return one.'],
+ ['What does this refer to inside a method?','this.width = width;',['The current object','The class','The parameter'],'this.width is the field; width alone is the parameter.'],
+ ['What happens if you write no constructor in a class?','',['Java provides a default one','The class will not compile','You must call it manually'],'The default constructor sets numeric fields to 0.'],
+ ['What prints? (length is a double field)','Rectangle a = new Rectangle();\na.setLength(5);\nRectangle b = new Rectangle();\nb.setLength(8);\nSystem.out.print(a.getLength());',['5.0','8.0','13.0'],'Each object has its own copy of its fields.'],
+ ['What does the dot do here?','box.setLength(10);',['Calls setLength on the box object','Creates a new box','Makes setLength private'],'The dot calls a method on that object.']]};
+const Q=[];for(const t of TOPICS)RAW[t.id].forEach((r,i)=>Q.push({id:t.id+'-'+i,t:t.id,q:r[0],c:r[1],a:r[2],e:r[3]}));
+const byId=Object.fromEntries(Q.map(q=>[q.id,q])), tName=id=>TOPICS.find(t=>t.id===id).name;
+
+/* saved progress (per browser) */
+const KEY='javaFinalReview1';let S={stats:{},missed:{'c4-6':1,'c4-11':1,'c3-4':1,'c2-3':1,'c5-1':1}}; /* starts with the 5 missed in chat on Dec 8 */
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.stats)S=s}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+const app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let sess=null,timer=0;
+
+function home(){
+  sess=null;clearTimeout(timer);
+  const missN=Object.keys(S.missed).filter(id=>byId[id]).length;
+  app.innerHTML=`<h1>Java Final Review</h1><p class="sub">CS 121 final: Thursday, Dec 10, 8–10 AM. One question at a time; anything you miss comes back later.</p>
+  <div class="card" style="margin-top:14px"><h2>Practice final</h2><p class="sub" style="margin:0">25 mixed questions from every chapter, with a score at the end.</p>
+  <button class="big" data-go="final">Start practice final</button>
+  <button class="big ghost" data-go="weak" ${missN?'':'disabled'}>Weak spots (${missN} missed before)</button></div>
+  <h2 style="margin-top:22px">Practice by topic</h2><div class="grid">${TOPICS.map(t=>{const st=S.stats[t.id]||{r:0,n:0},p=st.n?Math.round(st.r/st.n*100):null;
+    return `<button class="topic" data-go="${t.id}"><b>${t.name}</b><span class="sub">${RAW[t.id].length} questions · ${p==null?'not started':p+'% right'}</span><span class="bar"><i style="width:${p??0}%"></i></span></button>`}).join('')}</div>
+  <div class="foot">Progress is saved in this browser only. <button class="link" id="resetP" style="font-size:13px;padding:0;min-height:0">Reset progress</button><br>Built with help from Claude (AI). Questions follow Gaddis, Starting Out with Java, chapters 1–6.</div>`;
+  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>start(b.dataset.go));
+  const rp=$('#resetP');rp.onclick=()=>{if(rp.dataset.sure){S={stats:{},missed:{}};save();home()}else{rp.dataset.sure=1;rp.textContent='Tap again to reset everything'}};
+}
+const $=s=>app.querySelector(s);
+
+function start(mode){
+  let ids;
+  if(mode==='final'){const per={c1:2,c2:5,c3:5,c4:6,c5:4,c6:3};ids=shuffle(Object.entries(per).flatMap(([t,n])=>shuffle(Q.filter(q=>q.t===t)).slice(0,n).map(q=>q.id)))}
+  else if(mode==='weak')ids=shuffle(Object.keys(S.missed).filter(id=>byId[id]));
+  else ids=shuffle(Q.filter(q=>q.t===mode).map(q=>q.id));
+  sess={mode,queue:ids.map(id=>({id,retry:false})),i:0,first:{},missed:[],total:ids.length};
+  show();
+}
+function show(){
+  clearTimeout(timer);
+  if(sess.i>=sess.queue.length)return end();
+  const item=sess.queue[sess.i],q=byId[item.id],opts=shuffle(q.a);
+  sess.cur={item,q,opts,done:false};
+  const title=sess.mode==='final'?'Practice final':sess.mode==='weak'?'Weak spots':tName(sess.mode);
+  app.innerHTML=`<div class="top"><button class="link" id="quit">← Home</button><span class="sub">${title} · ${Math.min(sess.i+1,sess.queue.length)} of ${sess.queue.length}</span></div>
+  <div class="prog"><i style="width:${sess.i/sess.queue.length*100}%"></i></div>
+  <div class="card"><span class="tag">${esc(tName(q.t))}${item.retry?' · try again':''}</span>
+  <p class="q">${esc(q.q)}</p>${q.c?`<pre><code>${esc(q.c)}</code></pre>`:''}
+  <div class="opts">${opts.map((o,k)=>`<button class="opt" data-k="${k}"><span class="k">${k+1}</span><span>${esc(o)}</span></button>`).join('')}</div>
+  <div id="fb"></div></div>`;
+  $('#quit').onclick=home;
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(+b.dataset.k));
+  app.querySelector('.opt').focus({preventScroll:true});
+}
+function pick(k){
+  const c=sess.cur;if(c.done)return;c.done=true;
+  const {item,q,opts}=c, ok=opts[k]===q.a[0];
+  app.querySelectorAll('.opt').forEach((b,j)=>{b.disabled=true;if(opts[j]===q.a[0])b.classList.add('right');else if(j===k)b.classList.add('wrong')});
+  if(!item.retry){
+    sess.first[q.id]=ok;
+    const st=S.stats[q.t]||(S.stats[q.t]={r:0,n:0});st.n++;if(ok){st.r++;delete S.missed[q.id]}else S.missed[q.id]=1;save();
+  }
+  if(!ok){
+    if(!sess.missed.includes(q.id))sess.missed.push(q.id);
+    if(sess.mode!=='final'&&!item.retry)sess.queue.splice(Math.min(sess.i+4,sess.queue.length),0,{id:q.id,retry:true});
+  }
+  const fb=$('#fb');
+  fb.innerHTML=ok?`<div class="verdict good">Correct</div>`:
+    `<div class="verdict badv">Not correct</div><div class="why"><span class="ans">Answer: <code>${esc(q.a[0])}</code></span><br>${esc(q.e)}</div><button class="big" id="next">Next</button>`;
+  if(ok)timer=setTimeout(next,850);else{$('#next').onclick=next;$('#next').focus({preventScroll:true})}
+}
+function next(){sess.i++;show()}
+function end(){
+  const ids=Object.keys(sess.first), right=ids.filter(id=>sess.first[id]).length, pct=ids.length?Math.round(right/ids.length*100):0;
+  app.innerHTML=`<div class="top"><button class="link" id="quit">← Home</button></div>
+  <div class="card"><p class="sub" style="margin:0">Right on the first try</p><div class="score">${right} / ${ids.length}</div><p class="sub">${pct}%${sess.mode==='final'?' · the real final needs about 70%':''}</p>
+  ${sess.missed.length?`<h2 style="margin-top:16px">Review what you missed</h2>${sess.missed.map(id=>{const q=byId[id];return `<div class="miss"><span class="tag">${esc(tName(q.t))}</span><p class="q" style="font-size:18px">${esc(q.q)}</p>${q.c?`<pre><code>${esc(q.c)}</code></pre>`:''}<div class="why"><span class="ans">Answer: <code>${esc(q.a[0])}</code></span><br>${esc(q.e)}</div></div>`}).join('')}`:'<p>No misses. Nice work.</p>'}
+  <div class="row" style="margin-top:12px">${sess.missed.length?'<button class="big" id="again">Retry the missed ones</button>':''}<button class="big ghost" id="home2">Home</button></div></div>`;
+  $('#quit').onclick=home;$('#home2').onclick=home;
+  const ag=$('#again');if(ag)ag.onclick=()=>{const m=sess.missed;sess={mode:'weak',queue:shuffle(m).map(id=>({id,retry:false})),i:0,first:{},missed:[],total:m.length};show()};
+}
+document.addEventListener('keydown',e=>{
+  if(!sess||!sess.cur||e.altKey||e.ctrlKey||e.metaKey)return;
+  if(!sess.cur.done&&['1','2','3'].includes(e.key))pick(+e.key-1);
+  else if(sess.cur.done&&e.key==='Enter'&&!e.target.closest('button')){next()}
+});
+home();
+}
+</script>
+<script>
+/* Spotify bar: talks to Spotify directly with the user's own dev app (PKCE sign-in, no secret). */
+{
+const CLIENT_ID='10055ba55f3f4a9db7e07083c60a523c';
+const SCOPES='user-read-currently-playing user-read-playback-state user-modify-playback-state user-library-read user-library-modify';
+const REDIRECT=location.origin+location.pathname;
+const API='https://api.spotify.com/v1', TOKEN_URL='https://accounts.spotify.com/api/token';
+const bar=document.getElementById('spBar'), sheet=document.getElementById('spSheet');
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const ss={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}};
+let tok=ls.get('spTok'), now=null, saved=null, msgTimer=0, poll=0, reach=null;
+const el=(t,a={},kids=[])=>{const e=document.createElement(t);for(const[k,v]of Object.entries(a)){if(k==='text')e.textContent=v;else if(k.startsWith('on'))e[k]=v;else e.setAttribute(k,v)}kids.forEach(c=>e.append(c));return e};
+
+/* --- PKCE helpers --- */
+const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const rand=n=>b64u(crypto.getRandomValues(new Uint8Array(n)));
+async function beginLogin(){
+  const verifier=rand(64), state=rand(16);
+  ss.set('spVerifier',verifier);ss.set('spState',state);
+  const challenge=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier)));
+  location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:CLIENT_ID,response_type:'code',redirect_uri:REDIRECT,scope:SCOPES,code_challenge_method:'S256',code_challenge:challenge,state});
+}
+async function tokenRequest(body){
+  const r=await fetch(TOKEN_URL,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(body)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error_description||j.error||('token '+r.status));
+  return j;
+}
+function storeTokens(j){tok={access:j.access_token,refresh:j.refresh_token||(tok&&tok.refresh),exp:Date.now()+(j.expires_in||3600)*1000};ls.set('spTok',tok)}
+async function validToken(){
+  if(!tok)return null;
+  if(Date.now()<tok.exp-60000)return tok.access;
+  if(!tok.refresh)return null;
+  storeTokens(await tokenRequest({grant_type:'refresh_token',refresh_token:tok.refresh,client_id:CLIENT_ID}));
+  return tok.access;
+}
+async function sp(path,opts={},retry=true){
+  let t=null;try{t=await validToken()}catch(e){if(!(e instanceof TypeError))t=null;else throw e}
+  if(!t)throw Object.assign(new Error('Not signed in'),{code:'auth'});
+  const r=await fetch(API+path,{...opts,headers:{Authorization:'Bearer '+t,...(opts.body?{'Content-Type':'application/json'}:{})}});
+  if(r.status===401&&retry&&tok&&tok.refresh){tok.exp=0;return sp(path,opts,false)}
+  if(r.status>=400){const j=await r.json().catch(()=>({}));const e=new Error((j.error&&j.error.message)||('Spotify error '+r.status));e.status=r.status;e.reason=j.error&&j.error.reason;throw e}
+  return r;
+}
+
+/* --- Handle the sign-in steps when this page is the sign-in window --- */
+async function handleReturn(){
+  const p=new URLSearchParams(location.search);
+  if(p.has('sp_login')){beginLogin();return true}
+  if(p.has('code')||p.has('error')){
+    history.replaceState(null,'',REDIRECT);
+    if(p.get('error')){showMsg('Spotify sign-in was cancelled.');return false}
+    if(p.get('state')!==ss.get('spState')){showMsg('Sign-in check failed. Try Connect again.');return false}
+    try{
+      storeTokens(await tokenRequest({grant_type:'authorization_code',code:p.get('code'),redirect_uri:REDIRECT,client_id:CLIENT_ID,code_verifier:ss.get('spVerifier')}));
+      let sent=false;
+      try{if(window.opener&&!window.opener.closed){window.opener.postMessage({spTok:tok},location.origin);sent=true}}catch(e){}
+      if(sent){document.body.innerHTML='<main style="padding:40px 20px;font:18px sans-serif">Spotify connected. You can close this window and go back to the quiz.</main>';setTimeout(()=>window.close(),800);return true}
+      showMsg('Spotify connected in this tab. Use the quiz here.',false);
+    }catch(e){showMsg('Sign-in failed: '+e.message)}
+  }
+  return false;
+}
+window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.spTok){tok=e.data.spTok;ls.set('spTok',tok);sheet.hidden=true;render();refresh()}});
+
+function connect(){
+  const w=window.open(REDIRECT+'?sp_login=1','spotifyLogin','width=480,height=760');
+  if(!w){openSheet('Your browser blocked the sign-in window. Use the link below instead.')}
+}
+
+/* --- Bar UI --- */
+function showMsg(t,isErr=true){clearTimeout(msgTimer);const m=bar.querySelector('.spmsg');if(m){m.textContent=t;m.style.color=isErr?'':'var(--good)'}else{render();const m2=bar.querySelector('.spmsg');if(m2){m2.textContent=t;m2.style.color=isErr?'':'var(--good)'}}msgTimer=setTimeout(()=>{const m3=bar.querySelector('.spmsg');if(m3)m3.textContent=''},6000)}
+function render(){
+  bar.replaceChildren();
+  if(!tok){
+    bar.append(el('button',{class:'spgo',text:'♫ Connect Spotify',onclick:connect}),el('button',{class:'spbtn',text:'⚙','aria-label':'Spotify setup',onclick:()=>openSheet()}));
+    bar.append(el('div',{class:'spmsg',style:'position:absolute;left:12px;bottom:58px'}));
+    return;
+  }
+  const np=el('div',{class:'np'},[el('b',{text:now&&now.name?now.name:'Nothing playing'}),el('span',{text:now&&now.artist?now.artist:'Start a song in Spotify'}),el('div',{class:'spmsg'})]);
+  const has=!!(now&&now.id);
+  const btn=(label,txt,fn,dis=false)=>el('button',{class:'spbtn','aria-label':label,text:txt,onclick:fn,...(dis?{disabled:''}:{})});
+  bar.append(np,
+    btn('Previous song','⏮',()=>act('POST','/me/player/previous')),
+    btn(now&&now.playing?'Pause':'Play',now&&now.playing?'⏸':'▶',()=>act('PUT',now&&now.playing?'/me/player/pause':'/me/player/play')),
+    btn('Skip song','⏭',()=>act('POST','/me/player/next')),
+    btn(saved?'Remove from Liked Songs':'Add to Liked Songs',saved?'♥':'♡',toggleSave,!has),
+    btn('Spotify settings','⚙',()=>openSheet()));
+}
+async function act(method,path){
+  try{await sp(path,{method});setTimeout(refresh,500)}
+  catch(e){report(e)}
+}
+function report(e){
+  if(e.code==='auth'){tok=null;ls.del('spTok');render();showMsg('Please connect Spotify again.');return}
+  if(e.status===403)showMsg(e.reason==='PREMIUM_REQUIRED'?'That needs Spotify Premium.':'Spotify said no: '+e.message);
+  else if(e.status===404)showMsg('Open Spotify on your phone and start a song first.');
+  else if(e instanceof TypeError)showMsg("This page can't reach Spotify (blocked).");
+  else showMsg(e.message);
+}
+async function toggleSave(){
+  if(!now||!now.id)return;
+  try{await sp('/me/tracks?ids='+encodeURIComponent(now.id),{method:saved?'DELETE':'PUT'});saved=!saved;render();showMsg(saved?'Added to Liked Songs':'Removed from Liked Songs',false)}
+  catch(e){report(e)}
+}
+async function refresh(){
+  if(!tok)return;
+  try{
+    const r=await sp('/me/player/currently-playing');
+    if(r.status===204){now=null;saved=null;render();return}
+    const j=await r.json(), it=j.item;
+    const prevId=now&&now.id;
+    now=it?{id:it.type==='track'?it.id:null,name:it.name,artist:(it.artists||[]).map(a=>a.name).join(', ')||(it.show&&it.show.name)||'',playing:!!j.is_playing}:null;
+    if(now&&now.id&&now.id!==prevId){try{const c=await (await sp('/me/tracks/contains?ids='+encodeURIComponent(now.id))).json();saved=!!c[0]}catch(e){saved=null}}
+    render();
+  }catch(e){report(e)}
+}
+
+/* --- Setup sheet --- */
+async function testReach(){
+  const out={api:false,acct:false};
+  try{await fetch(API+'/me');out.api=true}catch(e){}
+  try{await fetch(TOKEN_URL,{method:'POST'});out.acct=true}catch(e){}
+  return out;
+}
+async function openSheet(note){
+  sheet.hidden=false;sheet.replaceChildren();
+  const close=el('button',{class:'link',text:'Close',onclick:()=>{sheet.hidden=true}});
+  sheet.append(el('div',{style:'display:flex;justify-content:space-between;align-items:center'},[el('b',{text:'Spotify setup'}),close]));
+  if(note)sheet.append(el('p',{class:'spmsg',text:note}));
+  const copyBtn=el('button',{class:'link',text:'Copy',onclick:async()=>{try{await navigator.clipboard.writeText(REDIRECT);copyBtn.textContent='Copied'}catch(e){copyBtn.textContent='Select and copy it by hand'}}});
+  sheet.append(el('ol',{},[
+    el('li',{},[document.createTextNode('In your Spotify dev app › Settings › Redirect URIs, add this exact address and save:'),el('span',{class:'uri',text:REDIRECT}),copyBtn]),
+    el('li',{text:'Make sure "Web API" is checked in the app settings.'}),
+    el('li',{text:'Tap Connect Spotify and log in.'})]));
+  const login=el('a',{href:REDIRECT+'?sp_login=1',target:'_blank',rel:'noopener',text:'Open the sign-in in a new tab'});
+  sheet.append(el('p',{},[document.createTextNode('If the sign-in window doesn’t open: '),login,document.createTextNode('. Then use the quiz in that tab.')]));
+  const status=el('p',{text:'Checking whether this page can reach Spotify…'});sheet.append(status);
+  if(!reach)reach=await testReach();
+  status.textContent=reach.api&&reach.acct?'✓ This page can reach Spotify.':'✗ This page is blocked from reaching Spotify ('+(reach.api?'':'player ')+(reach.acct?'':'sign-in ')+'blocked). Skip won’t work here, sorry.';
+  if(tok)sheet.append(el('button',{class:'link',text:'Disconnect Spotify',onclick:()=>{tok=null;ls.del('spTok');now=null;sheet.hidden=true;render()}}));
+}
+
+handleReturn().then(done=>{if(done)return;render();if(tok){refresh();poll=setInterval(()=>{if(document.visibilityState==='visible')refresh()},8000)}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&tok)refresh()});
+window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.spTok&&!poll)poll=setInterval(()=>{if(document.visibilityState==='visible')refresh()},8000)});
+}
+</script>
+</body>
+</html>
