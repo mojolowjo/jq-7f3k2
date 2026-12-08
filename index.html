@@ -50,15 +50,21 @@ code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.92em}
 .foot{margin-top:24px;font-size:13px;color:var(--soft)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-main{padding-bottom:120px}
-.spbar{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card);border-top:2px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px}
+main{padding-bottom:130px}
+.spbar{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:10;background:#1f1f22;color:#f2f2f2;border-radius:10px;padding:8px 8px 10px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 24px rgba(0,0,0,.35);overflow:hidden}
+.spbar .art{flex:none;width:44px;height:44px;border-radius:6px;background:#3a3a40;object-fit:cover;display:grid;place-items:center;color:#9a9aa3;font-size:20px}
 .spbar .np{flex:1;min-width:0;font-size:14px;line-height:1.3}
 .spbar .np b,.spbar .np span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.spbar .np span{color:var(--soft)}
-.spbtn{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--card);display:grid;place-items:center;font-size:17px;padding:0}
-.spbtn:disabled{opacity:.45}
+.spbar .np b{color:#fff}.spbar .np span{color:#b3b3b8;font-size:13px}
+.spbar .prog2{position:absolute;left:10px;right:10px;bottom:3px;height:3px;border-radius:2px;background:rgba(255,255,255,.22)}
+.spbar .prog2 i{display:block;height:100%;border-radius:2px;background:#fff}
+.spbtn{flex:none;width:38px;height:44px;border:none;background:none;color:#fff;display:grid;place-items:center;padding:0}
+.spbtn svg{width:24px;height:24px;fill:currentColor}
+.spbtn.liked{color:#1ed760}
+.spbtn:disabled{opacity:.4}
+.spbar .spmsg{color:#ff8a80}
 .spgo{flex:1;min-height:44px;border-radius:22px;border:none;background:#1DB954;color:#0b2a17;font-weight:700}
-.spsheet{position:fixed;left:8px;right:8px;bottom:72px;z-index:11;max-height:70vh;overflow:auto;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px;font-size:16px;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+.spsheet{position:fixed;left:8px;right:8px;bottom:84px;z-index:11;max-height:70vh;overflow:auto;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px;font-size:16px;box-shadow:0 8px 30px rgba(0,0,0,.25)}
 .spsheet ol{padding-left:22px;margin:8px 0}
 .spsheet .uri{display:block;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:8px;font:13px "JetBrains Mono",monospace;word-break:break-all;margin:6px 0}
 .spmsg{font-size:13px;color:var(--bad)}
@@ -318,22 +324,37 @@ function connect(){
 
 /* --- Bar UI --- */
 function showMsg(t,isErr=true){clearTimeout(msgTimer);const m=bar.querySelector('.spmsg');if(m){m.textContent=t;m.style.color=isErr?'':'var(--good)'}else{render();const m2=bar.querySelector('.spmsg');if(m2){m2.textContent=t;m2.style.color=isErr?'':'var(--good)'}}msgTimer=setTimeout(()=>{const m3=bar.querySelector('.spmsg');if(m3)m3.textContent=''},6000)}
+const ICON={
+ prev:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>',
+ next:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5l11 7-11 7z"/></svg>',
+ play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>',
+ pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>',
+ heart:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5l-1.4-1.3C5.4 14.5 2 11.4 2 7.6 2 4.5 4.4 2 7.5 2c1.7 0 3.4.8 4.5 2.1C13.1 2.8 14.8 2 16.5 2 19.6 2 22 4.5 22 7.6c0 3.8-3.4 6.9-8.6 11.6z" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+ heartOn:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5l-1.4-1.3C5.4 14.5 2 11.4 2 7.6 2 4.5 4.4 2 7.5 2c1.7 0 3.4.8 4.5 2.1C13.1 2.8 14.8 2 16.5 2 19.6 2 22 4.5 22 7.6c0 3.8-3.4 6.9-8.6 11.6z"/></svg>',
+ gear:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7zm8.9 2l-2-.3a7 7 0 00-.8-1.9l1.2-1.6-1.9-1.9-1.6 1.2a7 7 0 00-1.9-.8l-.3-2h-2.7l-.3 2a7 7 0 00-1.9.8L7.1 4.8 5.2 6.7l1.2 1.6a7 7 0 00-.8 1.9l-2 .3v2.7l2 .3c.2.7.4 1.3.8 1.9l-1.2 1.6 1.9 1.9 1.6-1.2c.6.4 1.2.6 1.9.8l.3 2h2.7l.3-2c.7-.2 1.3-.4 1.9-.8l1.6 1.2 1.9-1.9-1.2-1.6c.4-.6.6-1.2.8-1.9l2-.3z"/></svg>'};
+function ibtn(label,icon,fn,cls='',dis=false){const b=el('button',{class:'spbtn '+cls,'aria-label':label,onclick:fn});if(dis)b.disabled=true;b.innerHTML=ICON[icon];return b}
+let progTimer=0;
 function render(){
-  bar.replaceChildren();
+  bar.replaceChildren();clearInterval(progTimer);
   if(!tok){
-    bar.append(el('button',{class:'spgo',text:'♫ Connect Spotify',onclick:connect}),el('button',{class:'spbtn',text:'⚙','aria-label':'Spotify setup',onclick:()=>openSheet()}));
-    bar.append(el('div',{class:'spmsg',style:'position:absolute;left:12px;bottom:58px'}));
+    bar.append(el('div',{class:'art',text:'♫'}),el('div',{class:'np'},[el('b',{text:'Spotify'}),el('span',{text:'Not connected'}),el('div',{class:'spmsg'})]),
+      el('button',{class:'spgo',style:'flex:none;padding:0 16px',text:'Connect',onclick:connect}),ibtn('Spotify setup','gear',()=>openSheet()));
     return;
   }
+  const art=el('button',{class:'art','aria-label':'Spotify settings',style:'border:none;padding:0;overflow:hidden',onclick:()=>openSheet()},[now&&now.art?el('img',{src:now.art,alt:'',style:'width:100%;height:100%;object-fit:cover'}):document.createTextNode('♫')]);
   const np=el('div',{class:'np'},[el('b',{text:now&&now.name?now.name:'Nothing playing'}),el('span',{text:now&&now.artist?now.artist:'Start a song in Spotify'}),el('div',{class:'spmsg'})]);
-  const has=!!(now&&now.id);
-  const btn=(label,txt,fn,dis=false)=>el('button',{class:'spbtn','aria-label':label,text:txt,onclick:fn,...(dis?{disabled:''}:{})});
-  bar.append(np,
-    btn('Previous song','⏮',()=>act('POST','/me/player/previous')),
-    btn(now&&now.playing?'Pause':'Play',now&&now.playing?'⏸':'▶',()=>act('PUT',now&&now.playing?'/me/player/pause':'/me/player/play')),
-    btn('Skip song','⏭',()=>act('POST','/me/player/next')),
-    btn(saved?'Remove from Liked Songs':'Add to Liked Songs',saved?'♥':'♡',toggleSave,!has),
-    btn('Spotify settings','⚙',()=>openSheet()));
+  const has=!!(now&&now.uri&&now.id);
+  bar.append(art,np,
+    ibtn('Previous song','prev',()=>act('POST','/me/player/previous')),
+    ibtn(now&&now.playing?'Pause':'Play',now&&now.playing?'pause':'play',()=>act('PUT',now&&now.playing?'/me/player/pause':'/me/player/play')),
+    ibtn('Skip song','next',()=>act('POST','/me/player/next')),
+    ibtn(saved?'Remove from Liked Songs':'Add to Liked Songs',saved?'heartOn':'heart',toggleSave,saved?'liked':'',!has));
+  if(now&&now.dur){
+    const fill=el('i');const pr=el('div',{class:'prog2'},[fill]);bar.append(pr);
+    const t0=Date.now(),p0=now.pos||0;
+    const tick=()=>{const p=Math.min(now.dur,p0+(now.playing?Date.now()-t0:0));fill.style.width=(p/now.dur*100)+'%'};
+    tick();if(now.playing)progTimer=setInterval(tick,500);
+  }
 }
 async function act(method,path){
   try{await sp(path,{method});setTimeout(refresh,500)}
@@ -358,7 +379,7 @@ async function refresh(){
     if(r.status===204){now=null;saved=null;render();return}
     const j=await r.json(), it=j.item;
     const prevId=now&&now.id;
-    now=it?{id:it.type==='track'?it.id:null,uri:it.uri,name:it.name,artist:(it.artists||[]).map(a=>a.name).join(', ')||(it.show&&it.show.name)||'',playing:!!j.is_playing}:null;
+    now=it?{id:it.type==='track'?it.id:null,uri:it.uri,dur:it.duration_ms||0,pos:j.progress_ms||0,art:(()=>{const im=((it.album&&it.album.images)||it.images||[]).slice().sort((a,b)=>(a.width||0)-(b.width||0)).find(x=>(x.width||300)>=64)||((it.album&&it.album.images)||[])[0];return im&&/^https:\/\//.test(im.url)?im.url:''})(),name:it.name,artist:(it.artists||[]).map(a=>a.name).join(', ')||(it.show&&it.show.name)||'',playing:!!j.is_playing}:null;
     if(now&&now.id&&now.id!==prevId){try{const c=await (await sp('/me/library/contains?uris='+encodeURIComponent(now.uri))).json();saved=!!(Array.isArray(c)?c[0]:c)}catch(e){saved=null}}
     render();
   }catch(e){report(e)}
