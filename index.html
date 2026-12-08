@@ -348,7 +348,7 @@ function report(e){
 }
 async function toggleSave(){
   if(!now||!now.id)return;
-  try{await sp('/me/tracks?ids='+encodeURIComponent(now.id),{method:saved?'DELETE':'PUT'});saved=!saved;render();showMsg(saved?'Added to Liked Songs':'Removed from Liked Songs',false)}
+  try{await sp('/me/library?uris='+encodeURIComponent(now.uri),{method:saved?'DELETE':'PUT'});saved=!saved;render();showMsg(saved?'Added to Liked Songs':'Removed from Liked Songs',false)}
   catch(e){report(e)}
 }
 async function refresh(){
@@ -358,8 +358,8 @@ async function refresh(){
     if(r.status===204){now=null;saved=null;render();return}
     const j=await r.json(), it=j.item;
     const prevId=now&&now.id;
-    now=it?{id:it.type==='track'?it.id:null,name:it.name,artist:(it.artists||[]).map(a=>a.name).join(', ')||(it.show&&it.show.name)||'',playing:!!j.is_playing}:null;
-    if(now&&now.id&&now.id!==prevId){try{const c=await (await sp('/me/tracks/contains?ids='+encodeURIComponent(now.id))).json();saved=!!c[0]}catch(e){saved=null}}
+    now=it?{id:it.type==='track'?it.id:null,uri:it.uri,name:it.name,artist:(it.artists||[]).map(a=>a.name).join(', ')||(it.show&&it.show.name)||'',playing:!!j.is_playing}:null;
+    if(now&&now.id&&now.id!==prevId){try{const c=await (await sp('/me/library/contains?uris='+encodeURIComponent(now.uri))).json();saved=!!(Array.isArray(c)?c[0]:c)}catch(e){saved=null}}
     render();
   }catch(e){report(e)}
 }
