@@ -227,6 +227,24 @@ async function ghLoad(){
     }else setGh('✓ Connected to GitHub');
   }catch(e){setGh('Could not load from GitHub: '+e.message,true)}
 }
+/* Password unlock: the GitHub key is stored locked (AES-GCM, PBKDF2) as key.json on the results branch */
+let keyBlob='unknown';
+const enc=new TextEncoder(),dec=new TextDecoder();
+const toB=u=>btoa(String.fromCharCode(...new Uint8Array(u))), fromB=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function deriveKey(pw,salt,iter){const base=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function lockToken(token,pw){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),iter=600000;const k=await deriveKey(pw,salt,iter);const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,enc.encode(token));return{v:1,iter,salt:toB(salt),iv:toB(iv),ct:toB(ct)}}
+async function unlockToken(blob,pw){const k=await deriveKey(pw,fromB(blob.salt),blob.iter);return dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:fromB(blob.iv)},k,fromB(blob.ct)))}
+async function fetchKeyBlob(){
+  try{const r=await fetch('https://api.github.com/repos/'+GH.repo+'/contents/key.json?ref='+GH.branch,{headers:{Accept:'application/vnd.github+json'}});
+    if(r.status===404){keyBlob='none';return}if(!r.ok){keyBlob='none';return}
+    const j=await r.json();keyBlob=JSON.parse(unb64(j.content));}catch(e){keyBlob='none'}
+}
+async function saveKeyBlob(blob){
+  await ensureBranch();
+  let sha;const r0=await gh('/contents/key.json?ref='+GH.branch);if(r0.ok)sha=(await r0.json()).sha;
+  const r=await gh('/contents/key.json',{method:'PUT',body:JSON.stringify({message:'Locked GitHub key for quiz saving',content:b64(JSON.stringify(blob)),branch:GH.branch,...(sha?{sha}:{})})});
+  if(!r.ok)throw new Error(r.status===401?'the key is wrong or expired':r.status===403||r.status===404?'the key can’t write to jq-7f3k2 (check Contents: Read and write)':'error '+r.status);
+}
 function renderGh(){
   const box=document.getElementById('ghBox');if(!box)return;box.replaceChildren();
   const card=document.createElement('div');card.className='card';card.style.marginTop='22px';
@@ -238,12 +256,31 @@ function renderGh(){
     const rm=document.createElement('button');rm.className='link';rm.textContent='Remove GitHub key from this phone';rm.onclick=()=>{ghTok=null;try{localStorage.removeItem('ghTok')}catch(e){}setGh('');renderGh()};
     card.append(p,st,now,rm);
   }else{
-    const ol=document.createElement('ol');ol.style.cssText='margin:0 0 10px;padding-left:22px;font-size:16px';
-    ol.innerHTML='<li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub › new fine-grained token</a>.</li><li>Name it <b>quiz results</b>. Pick an expiration (90 days is fine).</li><li>Repository access: <b>Only select repositories</b> › <b>jq-7f3k2</b>.</li><li>Permissions › Repository › <b>Contents: Read and write</b>.</li><li>Generate it, copy it, and paste it below. It stays on this phone only.</li>';
-    const inp=document.createElement('input');inp.type='password';inp.placeholder='Paste your GitHub token';inp.autocomplete='off';inp.style.cssText='width:100%;min-height:48px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px;font:16px sans-serif';
-    const go=document.createElement('button');go.className='big';go.textContent='Connect GitHub';
-    go.onclick=async()=>{const v=inp.value.trim();if(!v){setGh('Paste the token first.',true);return}ghTok=v;try{localStorage.setItem('ghTok',v)}catch(e){}renderGh();await ghLoad();ghSave()};
-    card.append(ol,inp,go,st);
+    const pw=document.createElement('input');pw.type='password';pw.placeholder='Password';pw.autocomplete='current-password';
+    const inputCss='width:100%;min-height:48px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px;font:16px sans-serif;margin-top:8px';
+    pw.style.cssText=inputCss;
+    if(keyBlob==='unknown'){st.textContent='Checking…';card.append(st);fetchKeyBlob().then(renderGh)}
+    else if(keyBlob!=='none'&&!card.dataset.setup){
+      const p=document.createElement('p');p.className='sub';p.style.margin='0';p.textContent='Enter your password to turn on saving on this device.';
+      const go=document.createElement('button');go.className='big';go.textContent='Unlock saving';
+      go.onclick=async()=>{if(!pw.value){setGh('Type your password first.',true);return}setGh('Unlocking…');
+        try{const t=await unlockToken(keyBlob,pw.value);ghTok=t;try{localStorage.setItem('ghTok',t)}catch(e){}renderGh();await ghLoad();ghSave()}
+        catch(e){setGh('Wrong password.',true)}};
+      pw.onkeydown=e=>{if(e.key==='Enter')go.click()};
+      const redo=document.createElement('button');redo.className='link';redo.textContent='Set up again with a new GitHub key';redo.onclick=()=>{keyBlob='none';renderGh()};
+      card.append(p,pw,go,st,redo);
+    }else{
+      const ol=document.createElement('ol');ol.style.cssText='margin:0 0 6px;padding-left:22px;font-size:16px';
+      ol.innerHTML='<li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub › new fine-grained token</a>.</li><li>Name it <b>quiz results</b>. Pick an expiration (90 days is fine).</li><li>Repository access: <b>Only select repositories</b> › <b>jq-7f3k2</b>.</li><li>Permissions › Repository › <b>Contents: Read and write</b>.</li><li>Generate it, paste it below, and choose a password. After this, any device only needs the password.</li>';
+      const inp=document.createElement('input');inp.type='password';inp.placeholder='Paste your GitHub token';inp.autocomplete='off';inp.style.cssText=inputCss;
+      pw.placeholder='Choose a password';pw.autocomplete='new-password';
+      const go=document.createElement('button');go.className='big';go.textContent='Connect GitHub';
+      go.onclick=async()=>{const v=inp.value.trim();if(!v){setGh('Paste the token first.',true);return}if(!pw.value){setGh('Choose a password.',true);return}
+        setGh('Connecting…');ghTok=v;
+        try{const blob=await lockToken(v,pw.value);await saveKeyBlob(blob);keyBlob=blob;try{localStorage.setItem('ghTok',v)}catch(e){}renderGh();await ghLoad();ghSave()}
+        catch(e){ghTok=null;setGh('Could not connect: '+e.message,true)}};
+      card.append(ol,inp,pw,go,st);
+    }
   }
   box.append(card);
 }
