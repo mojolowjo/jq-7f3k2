@@ -334,18 +334,19 @@ const ICON={
  heart:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5v9M7.5 12h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
  heartOn:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5"/><path d="M7.3 12.3l3.2 3.1 6.2-6.5" fill="none" stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
  gear:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7zm8.9 2l-2-.3a7 7 0 00-.8-1.9l1.2-1.6-1.9-1.9-1.6 1.2a7 7 0 00-1.9-.8l-.3-2h-2.7l-.3 2a7 7 0 00-1.9.8L7.1 4.8 5.2 6.7l1.2 1.6a7 7 0 00-.8 1.9l-2 .3v2.7l2 .3c.2.7.4 1.3.8 1.9l-1.2 1.6 1.9 1.9 1.6-1.2c.6.4 1.2.6 1.9.8l.3 2h2.7l.3-2c.7-.2 1.3-.4 1.9-.8l1.6 1.2 1.9-1.9-1.2-1.6c.4-.6.6-1.2.8-1.9l2-.3z"/></svg>'};
+function logoImg(file,h,alt,fallback){const i=el('img',{src:'spotify/'+file,alt,style:'height:'+h+'px;width:auto;display:block'});i.onerror=()=>i.replaceWith(document.createTextNode(fallback||''));return i}
 function ibtn(label,icon,fn,cls='',dis=false){const b=el('button',{class:'spbtn '+cls,'aria-label':label,onclick:fn});if(dis)b.disabled=true;b.innerHTML=ICON[icon];return b}
 let progTimer=0;
 function render(){
   bar.replaceChildren();clearInterval(progTimer);
   if(!tok){
-    bar.append(el('div',{class:'art',text:'♫'}),el('div',{class:'np'},[el('b',{text:'Spotify'}),el('span',{text:'Not connected'}),el('div',{class:'spmsg'})]),
+    bar.append(el('div',{class:'art',style:'background:#121212;padding:9px'},[logoImg('Primary_Logo_Green_RGB.svg',26,'','♫')]),el('div',{class:'np'},[el('b',{},[logoImg('Full_Logo_Green_RGB.svg',20,'Spotify','Spotify')]),el('span',{text:'Not connected'}),el('div',{class:'spmsg'})]),
       el('button',{class:'spgo',style:'flex:none;padding:0 16px',text:'Connect',onclick:connect}),ibtn('Spotify setup','gear',()=>openSheet()));
     return;
   }
   const art=el('button',{class:'art','aria-label':'Spotify settings',style:'border:none;padding:0;overflow:hidden',onclick:()=>openSheet()},[now&&now.art?el('img',{src:now.art,alt:'',style:'width:100%;height:100%;object-fit:cover'}):document.createTextNode('♫')]);
   const kids=[el('b',{text:now&&now.name?now.name:'Nothing playing'}),el('span',{text:now&&now.artist?now.artist:'Start a song in Spotify'})];
-  if(now&&now.link){const logo=el('img',{src:'spotify-icon.png',alt:''});logo.onerror=()=>logo.remove();kids.push(el('a',{class:'src',href:now.link,target:'_blank',rel:'noopener'},[logo,document.createTextNode('Open in Spotify')]))}
+  if(now&&now.link){const logo=el('img',{src:'spotify/Primary_Logo_Green_RGB.svg',alt:''});logo.onerror=()=>logo.remove();kids.push(el('a',{class:'src',href:now.link,target:'_blank',rel:'noopener'},[logo,document.createTextNode('Open in Spotify')]))}
   kids.push(el('div',{class:'spmsg'}));
   const np=el('div',{class:'np'},kids);
   const has=!!(now&&now.uri&&now.id);
@@ -408,7 +409,7 @@ async function testReach(){
 async function openSheet(note){
   sheet.hidden=false;sheet.replaceChildren();
   const close=el('button',{class:'link',text:'Close',onclick:()=>{sheet.hidden=true}});
-  sheet.append(el('div',{style:'display:flex;justify-content:space-between;align-items:center'},[el('b',{text:'Spotify setup'}),close]));
+  sheet.append(el('div',{style:'display:flex;justify-content:space-between;align-items:center'},[el('div',{style:'display:flex;align-items:center;gap:8px'},[logoImg('Full_Logo_Green_RGB.svg',24,'Spotify','Spotify'),el('b',{text:'setup'})]),close]));
   if(note)sheet.append(el('p',{class:'spmsg',text:note}));
   const copyBtn=el('button',{class:'link',text:'Copy',onclick:async()=>{try{await navigator.clipboard.writeText(REDIRECT);copyBtn.textContent='Copied'}catch(e){copyBtn.textContent='Select and copy it by hand'}}});
   sheet.append(el('ol',{},[
